@@ -1,0 +1,6 @@
+.DS_Store
+
+/lid-lock
+/build.noindex/
+*.log
+.env*
