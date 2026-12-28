@@ -10,6 +10,22 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check shell scripts and Swift syntax
+        run: |
+          for script in *.sh; do bash -n "$script"; done
+          swiftc -frontend -parse *.swift
+      - name: Exercise lock decisions without a Mac
+        run: |
+          sed -n '/^enum Step:/,/^}/p' lid-lock.swift > /tmp/check.swift
+          sed -n '/^        for n in 0...12 {/,/^        print("PASS/p' lid-lock.swift >> /tmp/check.swift
+          swift /tmp/check.swift | grep 'PASS lock confirmation'
   test:
     runs-on: macos-26-intel
     timeout-minutes: 20
